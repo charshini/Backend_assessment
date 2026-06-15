@@ -15,8 +15,10 @@ api/
   mapper/                         Boundary mappers between DTOs and domain models.
       RequestDtoToDomain          Maps inbound request DTOs -> domain models.
       DomainResponseDto           Maps domain models -> outbound response DTOs.
+  exception/                      Global @RestControllerAdvice handler + error responses.
 domain/
   models/                         Pure domain models; no framework/persistence annotations.
+  exception/                      Domain/business exceptions (e.g. not-found, validation).
 service/                          Business logic; orchestrates domain + infrastructure.
 infrastructure/
   persistence/repository/         Spring Data repositories.

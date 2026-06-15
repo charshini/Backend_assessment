@@ -1,0 +1,8 @@
+com\chubb\assessment\api\dto\response\PagePolicyResponse.class
+com\chubb\assessment\api\dto\response\PolicyStatus.class
+com\chubb\assessment\api\dto\response\Region.class
+com\chubb\assessment\api\exception\ErrorResponse.class
+com\chubb\assessment\api\controller\PolicyController.class
+com\chubb\assessment\api\dto\response\PolicyResponse.class
+com\chubb\assessment\api\dto\response\PremiumResponse.class
+com\chubb\assessment\ChubbAssessmentApplication.class

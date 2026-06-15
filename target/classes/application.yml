@@ -1,0 +1,19 @@
+server:
+  port: 8092
+
+spring:
+  application:
+    name: chubb-assessment
+
+# Persistence (datasource / JPA / Flyway) config removed for now so the app boots
+# without a database. Re-add alongside the persistence dependencies in pom.xml.
+
+# Contract-first: Swagger UI renders the hand-authored spec (served as a static
+# resource from src/main/resources/static), not annotation-generated docs.
+springdoc:
+  swagger-ui:
+    # Point Swagger UI at the hand-authored static contract instead of the
+    # annotation-generated docs (contract-first).
+    url: /openapi/policies-api.yaml
+    path: /swagger-ui.html
+    disable-swagger-default-url: true

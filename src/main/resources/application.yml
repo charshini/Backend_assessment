@@ -1,27 +1,19 @@
 server:
-  port: 8080
+  port: 8092
 
 spring:
   application:
     name: chubb-assessment
-  datasource:
-    url: jdbc:postgresql://localhost:5432/chubb_assessment
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
-  jpa:
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
-    hibernate:
-      ddl-auto: validate
-    open-in-view: false
-    show-sql: false
-    properties:
-      hibernate:
-        format_sql: true
-        jdbc:
-          time_zone: UTC
-          batch_size: 50
-        order_inserts: true
-        order_updates: true
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
+
+# Persistence (datasource / JPA / Flyway) config removed for now so the app boots
+# without a database. Re-add alongside the persistence dependencies in pom.xml.
+
+# Contract-first: Swagger UI renders the hand-authored spec (served as a static
+# resource from src/main/resources/static), not annotation-generated docs.
+springdoc:
+  swagger-ui:
+    # Point Swagger UI at the hand-authored static contract instead of the
+    # annotation-generated docs (contract-first).
+    url: /openapi/policies-api.yaml
+    path: /swagger-ui.html
+    disable-swagger-default-url: true

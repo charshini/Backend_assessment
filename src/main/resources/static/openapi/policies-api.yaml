@@ -1,0 +1,249 @@
+openapi: 3.0.3
+info:
+  title: Policy Overview Dashboard API (BFF)
+  description: >-
+    Backend-for-frontend contract for the APAC Policy Overview Dashboard
+    (ticket APAC-2847). Contract-first: this document is the source of truth.
+    Defines the GET /api/policies operation and its data schemas.
+  version: 0.2.0
+
+paths:
+  /api/policies:
+    get:
+      tags:
+        - Policies
+      summary: List policies
+      description: >-
+        Returns a paginated list of policies for the dashboard (AC1, AC2).
+        Each item carries display-ready region/status, premium with currency,
+        policy dates, and an expiry indicator.
+      operationId: getPolicies
+      parameters:
+        - name: page
+          in: query
+          description: Zero-based page index.
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          description: Maximum number of records per page.
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 10
+      responses:
+        '200':
+          description: A page of policies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagePolicyResponse'
+        '400':
+          description: Invalid pagination parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: >-
+            The policy database is unreachable; a readable message is returned
+            with no internal details (AC6).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+
+    Region:
+      type: string
+      description: >-
+        Policy region as displayed to the frontend (AC4). The core source codes
+        SG/HK/AU/IN/JP are mapped to these human-readable names before response.
+      enum:
+        - Singapore
+        - Hong Kong
+        - Australia
+        - India
+        - Japan
+      example: Singapore
+
+    PolicyStatus:
+      type: string
+      description: >-
+        Policy status as displayed to the frontend (AC3). The core source codes
+        (e.g. ACTIVE, LAPSED) are mapped to title-case display values before response.
+      enum:
+        - Active
+        - Lapsed
+        - Cancelled
+        - Expired
+        - Pending
+      example: Active
+
+    Premium:
+      type: object
+      description: >-
+        Policy premium as amount plus ISO-4217 currency code (AC1). The frontend
+        composes the display string (assumed format "SGD 1,200.00", pending UI sign-off).
+      required:
+        - currency
+        - amount
+      properties:
+        currency:
+          type: string
+          description: ISO-4217 currency code.
+          minLength: 3
+          maxLength: 3
+          pattern: '^[A-Z]{3}$'
+          example: SGD
+        amount:
+          type: number
+          format: decimal
+          description: Premium amount in the given currency.
+          minimum: 0
+          example: 1200.00
+
+    PolicyResponse:
+      type: object
+      description: A single policy as presented on the dashboard (AC1, AC3-AC5).
+      required:
+        - policyNumber
+        - holderName
+        - region
+        - status
+        - premium
+        - startDate
+        - endDate
+        - isExpiringSoon
+      properties:
+        policyNumber:
+          type: string
+          description: Unique policy identifier.
+          example: POL-SG-00012345
+        holderName:
+          type: string
+          description: Name of the policy holder.
+          example: Tan Wei Ming
+        region:
+          $ref: '#/components/schemas/Region'
+        status:
+          $ref: '#/components/schemas/PolicyStatus'
+        premium:
+          $ref: '#/components/schemas/Premium'
+        startDate:
+          type: string
+          format: date
+          description: Policy start/effective date (ISO-8601).
+          example: '2025-01-01'
+        endDate:
+          type: string
+          format: date
+          description: Policy end/expiry date (ISO-8601).
+          example: '2026-01-01'
+        isExpiringSoon:
+          type: boolean
+          description: >-
+            True when the policy end date falls within 30 days from today (AC5).
+          example: false
+
+    PagePolicyResponse:
+      type: object
+      description: >-
+        Paginated envelope for policies, matching Angular Material server-side
+        pagination (AC1, AC2). Exposes totalElements and totalPages.
+      required:
+        - content
+        - page
+        - size
+        - totalElements
+        - totalPages
+        - first
+        - last
+        - numberOfElements
+      properties:
+        content:
+          type: array
+          description: Policies on the current page (at most `size` records).
+          items:
+            $ref: '#/components/schemas/PolicyResponse'
+        page:
+          type: integer
+          format: int32
+          description: Zero-based page index.
+          minimum: 0
+          example: 0
+        size:
+          type: integer
+          format: int32
+          description: Requested page size (maximum records per page).
+          minimum: 1
+          example: 10
+        totalElements:
+          type: integer
+          format: int64
+          description: Total number of policies across all pages (AC2).
+          minimum: 0
+          example: 137
+        totalPages:
+          type: integer
+          format: int32
+          description: Total number of pages available (AC2).
+          minimum: 0
+          example: 14
+        first:
+          type: boolean
+          description: True if this is the first page.
+          example: true
+        last:
+          type: boolean
+          description: True if this is the last page.
+          example: false
+        numberOfElements:
+          type: integer
+          format: int32
+          description: Number of records actually returned on this page.
+          minimum: 0
+          example: 10
+
+    ErrorResponse:
+      type: object
+      description: >-
+        Standard error payload (AC6). Carries a readable message and never
+        exposes internal stack traces or implementation details.
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error occurred (ISO-8601).
+          example: '2026-06-15T09:30:00Z'
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code.
+          example: 503
+        error:
+          type: string
+          description: Short HTTP status reason phrase.
+          example: Service Unavailable
+        message:
+          type: string
+          description: Human-readable, safe-to-display error message.
+          example: The policy service is temporarily unavailable. Please try again shortly.
+        path:
+          type: string
+          description: Request path that produced the error.
+          example: /api/policies
